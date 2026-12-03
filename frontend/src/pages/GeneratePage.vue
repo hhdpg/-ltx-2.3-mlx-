@@ -58,6 +58,7 @@
           v-model="generation.prompt"
           :max-length="maxPromptLength"
           :error="generation.errorFor('prompt')"
+          :mode="generation.taskType === 'I2V' ? 'i2v' : 't2v'"
         />
 
         <div v-if="generation.taskType === 'I2V'" class="section">

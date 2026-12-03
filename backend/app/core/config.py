@@ -6,7 +6,7 @@ import os
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -113,6 +113,19 @@ class Settings(BaseSettings):
     # extend 的 --image 锚点默认强度（FRAME_IDX 由请求指定）
     anchor_default_strength: float = 1.0
     anchor_default_frame: int = 0
+
+    # ---- 提示词优化（智谱 GLM 免费模型）----
+    # 仅发送提示词文本；Key 只从环境变量读取，不落库、不写日志
+    glm_api_key: SecretStr | None = None
+    glm_model: str = "glm-4.7-flash"
+    glm_api_base: str = "https://open.bigmodel.cn/api/paas/v4"
+    glm_timeout_seconds: float = 60.0
+    glm_max_input_length: int = 2000
+    glm_max_retries: int = 1
+
+    @property
+    def glm_configured(self) -> bool:
+        return bool(self.glm_api_key and self.glm_api_key.get_secret_value().strip())
 
     # ---- 跨域（仅本地开发）----
     cors_origins: list[str] = Field(

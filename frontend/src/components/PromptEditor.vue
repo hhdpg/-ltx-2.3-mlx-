@@ -28,20 +28,39 @@
         >
           {{ sample.label }}
         </button>
+        <button type="button" class="sample-chip optimize" @click="openOptimize">
+          <el-icon><MagicStick /></el-icon>
+          AI 优化
+        </button>
       </div>
       <span v-if="error" class="error-text">{{ error }}</span>
     </div>
+
+    <PromptOptimizeDrawer
+      v-model="optimizeOpen"
+      :source-text="modelValue"
+      :mode="optimizeMode"
+      :strength="optimizeStrength"
+      :styles="optimizeStyles"
+      @apply="applyOptimized"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { ElMessageBox } from "element-plus";
+import { MagicStick } from "@element-plus/icons-vue";
+import type { OptimizeMode, OptimizeStrength } from "@/api/prompt";
+import PromptOptimizeDrawer from "@/components/PromptOptimizeDrawer.vue";
 
 const props = defineProps<{
   modelValue: string;
   maxLength?: number;
   error?: string | null;
+  mode?: OptimizeMode;
+  strength?: OptimizeStrength;
+  styles?: string[];
 }>();
 
 const emit = defineEmits<{
@@ -56,6 +75,19 @@ const model = computed({
 });
 
 const remaining = computed(() => maxLength.value - props.modelValue.length);
+
+const optimizeOpen = ref(false);
+const optimizeMode = computed<OptimizeMode>(() => props.mode ?? "t2v");
+const optimizeStrength = computed<OptimizeStrength>(() => props.strength ?? "standard");
+const optimizeStyles = computed<string[]>(() => props.styles ?? ["cinematic"]);
+
+function openOptimize() {
+  optimizeOpen.value = true;
+}
+
+function applyOptimized(value: string) {
+  emit("update:modelValue", value);
+}
 
 const samples = [
   {
@@ -137,6 +169,14 @@ async function applySample(text: string) {
 .sample-chip:hover {
   color: var(--accent);
   border-color: var(--accent);
+}
+.sample-chip.optimize {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--accent);
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 .error-text {
   color: var(--error);

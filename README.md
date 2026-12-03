@@ -74,6 +74,10 @@ $EDITOR .env          # 按本机实际路径修改 LTX_* 与目录
 | `MAX_QUEUE_SIZE` | 等待队列上限，默认 10（超出返回 429） |
 | `GENERATION_TIMEOUT_SECONDS` | 单任务超时，默认 7200 |
 | `IMAGE_FRAME` / `IMAGE_STRENGTH` / `IMAGE_MODE` | I2V 图片条件参数，默认 `0 / 1.0 / auto` |
+| `GLM_API_KEY` | 提示词优化用的智谱 API Key；留空则该功能禁用 |
+| `GLM_MODEL` | 优化模型，默认 `glm-4.7-flash`（免费） |
+| `GLM_API_BASE` | 智谱接口地址，默认 `https://open.bigmodel.cn/api/paas/v4` |
+| `GLM_TIMEOUT_SECONDS` | 单次优化超时，默认 60 秒 |
 
 `.env` 已在 `.gitignore` 中，不会被提交。
 
@@ -113,11 +117,21 @@ $EDITOR .env          # 按本机实际路径修改 LTX_* 与目录
 - 可选「保留原音轨」（`--no-regen-audio`）与「附带项目设定」
 - 提交前可查看实际传给 CLI 的完整 Prompt
 
+### V1.3 提示词工坊（Prompt Studio，可选）
+
+- 独立页面「提示词工坊」：一段口语描述 → 电影级视频提示词
+- **两步流程**：先优化出中文供你审核修改 → 再点「翻译成英文」把审核后的中文译成英文给 LTX
+- 生成页提示词框内「AI 优化」按钮，结果以右侧抽屉展示，两步流程同上
+- 可选用途（文生 / 图生 / 续写 / 局部重拍）、画面风格、改写强度
+- 调用智谱免费接口（OpenAI 兼容），**只发送提示词文本**；默认模型 `glm-4-flash-250414`
+- 未配置 `GLM_API_KEY` 时入口自动禁用；结果历史仅存浏览器 localStorage（最近 20 条）
+- 四个用途的输出风格由 [`docs/PROMPT-OPTIMIZE-GOLDEN.md`](docs/PROMPT-OPTIMIZE-GOLDEN.md) 约定，换模型后需按该文回归
+
 ### 不实现
 
 - 多任务并发推理、用户账号、公网访问、云端推理 API
 - 视频剪辑时间线、多段自动拼接、LoRA 训练、超分 / 插帧
-- 自动多轮 Extend、在线 Prompt 优化
+- 自动多轮 Extend、多轮自动 Prompt 迭代
 - 伪造生成百分比进度
 
 ---

@@ -106,6 +106,7 @@ const route = useRoute();
 const navItems = [
   { to: "/generate", label: "新建生成", icon: "MagicStick" },
   { to: "/projects", label: "连续创作", icon: "Film" },
+  { to: "/prompt", label: "提示词工坊", icon: "ChatLineSquare" },
   { to: "/tasks", label: "任务历史", icon: "List" },
   { to: "/videos", label: "视频作品", icon: "VideoCamera" },
   { to: "/settings", label: "模型与环境", icon: "Cpu" },

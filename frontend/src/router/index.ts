@@ -16,6 +16,12 @@ const router = createRouter({
           meta: { title: "新建生成" },
         },
         {
+          path: "prompt",
+          name: "prompt-studio",
+          component: () => import("@/pages/PromptStudioPage.vue"),
+          meta: { title: "提示词工坊" },
+        },
+        {
           path: "tasks",
           name: "tasks",
           component: () => import("@/pages/TasksPage.vue"),

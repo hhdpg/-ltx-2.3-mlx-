@@ -79,6 +79,80 @@ def validate_seed(seed: int | None) -> int | None:
     return seed
 
 
+# ---- 提示词优化（GLM）----
+PROMPT_OPTIMIZE_MODES = ("t2v", "i2v", "extend", "retake")
+PROMPT_OPTIMIZE_STRENGTHS = ("light", "standard", "rich")
+PROMPT_OPTIMIZE_LANGUAGES = ("zh", "en")
+PROMPT_OPTIMIZE_STYLES = (
+    "cinematic",
+    "documentary",
+    "animation",
+    "commercial",
+    "anime",
+    "realistic",
+)
+
+
+def validate_optimize_mode(mode: str) -> str:
+    normalized = (mode or "").strip().lower()
+    if normalized not in PROMPT_OPTIMIZE_MODES:
+        allowed = "、".join(PROMPT_OPTIMIZE_MODES)
+        raise ValidationError(f"优化模式必须是：{allowed}")
+    return normalized
+
+
+def validate_optimize_strength(strength: str) -> str:
+    normalized = (strength or "").strip().lower()
+    if normalized not in PROMPT_OPTIMIZE_STRENGTHS:
+        allowed = "、".join(PROMPT_OPTIMIZE_STRENGTHS)
+        raise ValidationError(f"优化强度必须是：{allowed}")
+    return normalized
+
+
+def validate_optimize_styles(styles: list[str] | None) -> list[str]:
+    result: list[str] = []
+    for raw in styles or []:
+        normalized = (raw or "").strip().lower()
+        if not normalized:
+            continue
+        if normalized not in PROMPT_OPTIMIZE_STYLES:
+            allowed = "、".join(PROMPT_OPTIMIZE_STYLES)
+            raise ValidationError(f"风格可选值：{allowed}")
+        if normalized not in result:
+            result.append(normalized)
+    return result
+
+
+def validate_optimize_language(language: str | None) -> str:
+    normalized = (language or "zh").strip().lower()
+    if normalized not in PROMPT_OPTIMIZE_LANGUAGES:
+        allowed = "、".join(PROMPT_OPTIMIZE_LANGUAGES)
+        raise ValidationError(f"输出语言必须是：{allowed}")
+    return normalized
+
+
+def validate_optimize_text(text: str) -> str:
+    value = (text or "").strip()
+    if not value:
+        raise ValidationError("原始描述不能为空")
+    if len(value) > settings.glm_max_input_length:
+        raise ValidationError(
+            f"原始描述最多 {settings.glm_max_input_length} 字符，当前 {len(value)}"
+        )
+    return value
+
+
+def validate_translate_text(text: str) -> str:
+    """翻译输入：用户审核后的中文提示词，允许更长，按输出上限的两倍兜底。"""
+    value = (text or "").strip()
+    if not value:
+        raise ValidationError("待翻译的中文提示词不能为空")
+    limit = settings.max_prompt_length
+    if len(value) > limit:
+        raise ValidationError(f"待翻译内容最多 {limit} 字符，当前 {len(value)}")
+    return value
+
+
 def display_duration(frames: int, frame_rate: int) -> float:
     if frame_rate <= 0:
         return 0.0

@@ -17,6 +17,7 @@ from app.api import (
     generation,
     health,
     projects,
+    prompt,
     retake,
     settings as settings_api,
     tasks,
@@ -73,6 +74,7 @@ app.include_router(files.router, prefix="/api")
 app.include_router(projects.router, prefix="/api")
 app.include_router(retake.router, prefix="/api")
 app.include_router(settings_api.router, prefix="/api")
+app.include_router(prompt.router, prefix="/api")
 
 
 @app.exception_handler(RequestValidationError)
